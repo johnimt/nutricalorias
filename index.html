@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriCalc — Transforma tu físico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --bg:         #fafafa;
+      --surface:    #ffffff;
+      --surface-2:  #f4f4f5;
+      --border:     #e4e4e7;
+      --text:       #09090b;
+      --text-muted: #71717a;
+      --accent:     #16a34a;
+      --accent-dim: #dcfce7;
+      --accent-2:   #ea580c;
+      --accent-2-dim:#ffedd5;
+      --shadow-sm:  0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md:  0 4px 24px rgba(0,0,0,.07), 0 1px 4px rgba(0,0,0,.04);
+      --shadow-lg:  0 12px 48px rgba(0,0,0,.09), 0 4px 12px rgba(0,0,0,.04);
+      --radius:     16px;
+      --radius-sm:  10px;
+    }
+    [data-theme="dark"] {
+      --bg:         #09090b;
+      --surface:    #18181b;
+      --surface-2:  #27272a;
+      --border:     #3f3f46;
+      --text:       #fafafa;
+      --text-muted: #a1a1aa;
+      --accent:     #22c55e;
+      --accent-dim: #14532d;
+      --accent-2:   #f97316;
+      --accent-2-dim:#431407;
+      --shadow-sm:  0 1px 3px rgba(0,0,0,.3);
+      --shadow-md:  0 4px 24px rgba(0,0,0,.4);
+      --shadow-lg:  0 12px 48px rgba(0,0,0,.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background .3s, color .3s;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Grain overlay ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+      opacity: .4;
+    }
+
+    /* ─── Layout ─── */
+    .container { max-width: 760px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+    .container-wide { max-width: 1000px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* ─── Navbar ─── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(var(--bg-rgb, 250,250,250), .8);
+      border-bottom: 1px solid var(--border);
+      transition: background .3s, border-color .3s;
+    }
+    [data-theme="dark"] nav { background: rgba(9,9,11,.8); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .logo { font-family: 'DM Serif Display', serif; font-size: 1.25rem; letter-spacing: -.01em; }
+    .logo span { color: var(--accent); }
+
+    /* ─── Theme toggle ─── */
+    .theme-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; transition: all .2s; box-shadow: var(--shadow-sm);
+    }
+    .theme-btn:hover { transform: scale(1.08); box-shadow: var(--shadow-md); }
+
+    /* ─── Hero ─── */
+    .hero {
+      padding: 96px 0 80px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 14px; border-radius: 99px;
+      background: var(--accent-dim); color: var(--accent);
+      font-size: .78rem; font-weight: 500; letter-spacing: .04em;
+      text-transform: uppercase; margin-bottom: 28px;
+      border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+      animation: fadeUp .6s ease both;
+    }
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      line-height: 1.1; letter-spacing: -.02em;
+      max-width: 640px; margin: 0 auto 20px;
+      animation: fadeUp .6s .1s ease both;
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero p {
+      font-size: 1.05rem; color: var(--text-muted); max-width: 440px;
+      margin: 0 auto 36px; font-weight: 300; line-height: 1.7;
+      animation: fadeUp .6s .2s ease both;
+    }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 99px;
+      background: var(--text); color: var(--bg);
+      font-size: .95rem; font-weight: 500; cursor: pointer; border: none;
+      box-shadow: var(--shadow-md); transition: all .2s;
+      text-decoration: none; animation: fadeUp .6s .3s ease both;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); opacity: .9; }
+    .cta-btn:active { transform: translateY(0); }
+
+    /* ─── Divider ─── */
+    .divider { height: 1px; background: var(--border); margin: 0 0 64px; }
+
+    /* ─── Form card ─── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px 48px 40px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeUp .5s ease both;
+    }
+    @media (max-width: 600px) { .form-card { padding: 28px 20px 24px; } }
+
+    .form-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem; letter-spacing: -.01em; margin-bottom: 6px;
+    }
+    .form-subtitle { color: var(--text-muted); font-size: .9rem; margin-bottom: 36px; }
+
+    /* ─── Input grid ─── */
+    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 560px) { .input-grid { grid-template-columns: 1fr; } }
+    .input-full { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label {
+      font-size: .78rem; font-weight: 500; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--text-muted);
+    }
+
+    /* Inputs & selects */
+    .field input, .field select {
+      appearance: none; -webkit-appearance: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px; font-size: .95rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text); width: 100%;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+      background: var(--surface);
+    }
+    .field input::placeholder { color: var(--text-muted); }
+    .field select { cursor: pointer; }
+
+    /* Sex toggle */
+    .sex-toggle { display: flex; gap: 10px; }
+    .sex-btn {
+      flex: 1; padding: 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2);
+      font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 500;
+      color: var(--text-muted); cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .sex-btn:hover { border-color: var(--accent); color: var(--text); }
+    .sex-btn.active {
+      background: var(--accent-dim); border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%; margin-top: 28px; padding: 15px;
+      background: var(--text); color: var(--bg);
+      border: none; border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+      cursor: pointer; transition: all .2s; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .submit-btn:hover { opacity: .85; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* Error */
+    .field-error { font-size: .78rem; color: #ef4444; margin-top: 3px; display: none; }
+    .field.has-error input, .field.has-error select { border-color: #ef4444; }
+    .field.has-error .field-error { display: block; }
+
+    /* ─── Results section ─── */
+    #results {
+      padding: 64px 0 80px;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity .5s, transform .5s;
+      pointer-events: none;
+    }
+    #results.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .results-header { text-align: center; margin-bottom: 48px; }
+    .results-header h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem; letter-spacing: -.02em; margin-bottom: 8px;
+    }
+    .results-header p { color: var(--text-muted); font-size: .95rem; }
+
+    /* TDEE summary pill */
+    .tdee-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border-radius: 99px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: .88rem; color: var(--text-muted); margin-bottom: 40px;
+    }
+    .tdee-pill strong { color: var(--text); font-weight: 600; }
+
+    /* Cards grid */
+    .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 640px) { .cards-grid { grid-template-columns: 1fr; } }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      box-shadow: var(--shadow-md);
+      transition: box-shadow .25s, transform .25s;
+      position: relative; overflow: hidden;
+    }
+    .result-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+    @media (max-width: 600px) { .result-card { padding: 24px 20px; } }
+
+    /* Card accent strip */
+    .result-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .card-muscle::before { background: var(--accent); }
+    .card-cut::before    { background: var(--accent-2); }
+
+    .card-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 16px;
+    }
+    .card-muscle .card-icon { background: var(--accent-dim); }
+    .card-cut    .card-icon { background: var(--accent-2-dim); }
+
+    .card-label {
+      font-size: .7rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .card-muscle .card-label { color: var(--accent); }
+    .card-cut    .card-label { color: var(--accent-2); }
+
+    .card-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem; letter-spacing: -.01em; margin-bottom: 4px;
+    }
+    .card-desc { font-size: .83rem; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; }
+
+    /* Calorie big number */
+    .cal-display {
+      display: flex; align-items: baseline; gap: 6px; margin-bottom: 24px;
+    }
+    .cal-number {
+      font-size: 3rem; font-weight: 600; letter-spacing: -.03em; line-height: 1;
+    }
+    .card-muscle .cal-number { color: var(--accent); }
+    .card-cut    .cal-number { color: var(--accent-2); }
+    .cal-unit { font-size: .85rem; color: var(--text-muted); font-weight: 400; }
+
+    /* Macro bars */
+    .macros { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .macro-row { display: flex; flex-direction: column; gap: 5px; }
+    .macro-head { display: flex; justify-content: space-between; align-items: center; }
+    .macro-name { font-size: .78rem; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+    .macro-val { font-size: .88rem; font-weight: 600; }
+    .bar-track {
+      height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(.4,0,.2,1);
+    }
+    .card-muscle .bar-fill { background: var(--accent); }
+    .card-cut    .bar-fill { background: var(--accent-2); }
+
+    /* Tips */
+    .card-tip {
+      font-size: .8rem; color: var(--text-muted);
+      padding: 12px 14px; border-radius: var(--radius-sm);
+      background: var(--surface-2); line-height: 1.6;
+      border: 1px solid var(--border);
+    }
+    .card-tip span { font-weight: 500; color: var(--text); }
+
+    /* ─── Footer ─── */
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 0;
+      text-align: center; color: var(--text-muted); font-size: .82rem;
+    }
+    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* ─── Selection ─── */
+    ::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav>
+    <div class="container">
+      <div class="nav-inner">
+        <div class="logo">Nutri<span>Calc</span></div>
+        <button class="theme-btn" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema oscuro/claro">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">
+        <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
+        Fórmula Mifflin-St Jeor
+      </div>
+      <h1>Calcula las calorías exactas para <em>transformar</em> tu físico</h1>
+      <p>Obtén tus macros personalizados para ganar músculo o perder grasa, basados en tu metabolismo real.</p>
+      <a href="#form" class="cta-btn">
+        Calcular ahora
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ══ FORM SECTION ══ -->
+  <section id="form" style="padding-bottom:80px;">
+    <div class="container">
+      <div class="form-card">
+        <h2 class="form-title">Tus datos</h2>
+        <p class="form-subtitle">Rellena los campos para calcular tu plan nutricional personalizado.</p>
+
+        <form id="calcForm" novalidate>
+          <div class="input-grid">
+
+            <!-- Sexo -->
+            <div class="field input-full" id="fieldSex">
+              <label>Sexo biológico</label>
+              <div class="sex-toggle">
+                <button type="button" class="sex-btn active" data-sex="male" id="btnMale">
+                  ♂ Hombre
+                </button>
+                <button type="button" class="sex-btn" data-sex="female" id="btnFemale">
+                  ♀ Mujer
+                </button>
+              </div>
+              <span class="field-error">Selecciona un sexo</span>
+            </div>
+
+            <!-- Edad -->
+            <div class="field" id="fieldAge">
+              <label for="age">Edad</label>
+              <input type="number" id="age" placeholder="25" min="10" max="100" inputmode="numeric" />
+              <span class="field-error">Introduce una edad válida (10–100)</span>
+            </div>
+
+            <!-- Peso -->
+            <div class="field" id="fieldWeight">
+              <label for="weight">Peso (kg)</label>
+              <input type="number" id="weight" placeholder="75" min="30" max="300" step="0.1" inputmode="decimal" />
+              <span class="field-error">Introduce un peso válido (30–300 kg)</span>
+            </div>
+
+            <!-- Altura -->
+            <div class="field" id="fieldHeight">
+              <label for="height">Altura (cm)</label>
+              <input type="number" id="height" placeholder="175" min="100" max="250" inputmode="numeric" />
+              <span class="field-error">Introduce una altura válida (100–250 cm)</span>
+            </div>
+
+            <!-- Actividad -->
+            <div class="field input-full" id="fieldActivity">
+              <label for="activity">Nivel de actividad</label>
+              <select id="activity">
+                <option value="">— Selecciona tu nivel —</option>
+                <option value="1.2">🪑 Sedentario — poco o sin ejercicio</option>
+                <option value="1.375">🚶 Ligero — 1–3 días/semana</option>
+                <option value="1.55">🏃 Moderado — 3–5 días/semana</option>
+                <option value="1.725">💪 Intenso — 6–7 días/semana</option>
+                <option value="1.9">🏅 Atleta — ejercicio 2× al día</option>
+              </select>
+              <span class="field-error">Selecciona tu nivel de actividad</span>
+            </div>
+
+          </div><!-- /input-grid -->
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1v14M1 8h14"/></svg>
+            Ver mis resultados
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ RESULTS ══ -->
+  <section id="results">
+    <div class="container-wide">
+
+      <div class="results-header">
+        <h2>Tu plan nutricional</h2>
+        <p>Basado en tu metabolismo basal y nivel de actividad</p>
+        <br>
+        <div class="tdee-pill">
+          Mantenimiento: <strong id="tdeeDisplay">—</strong> kcal/día
+        </div>
+      </div>
+
+      <div class="cards-grid">
+
+        <!-- ── MUSCLE CARD ── -->
+        <div class="result-card card-muscle">
+          <div class="card-icon">💚</div>
+          <div class="card-label">Volumen</div>
+          <div class="card-title">Ganar masa muscular</div>
+          <div class="card-desc">Superávit calórico controlado para maximizar la síntesis proteica y minimizar el aumento de grasa.</div>
+
+          <div class="cal-display">
+            <span class="cal-number" id="muscleKcal">—</span>
+            <span class="cal-unit">kcal / día</span>
+          </div>
+
+          <div class="macros">
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name">Proteínas</span>
+                <span class="macro-val" id="muscleProt">— g</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="muscleProtBar" style="width:0%"></div></div>
+            </div>
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name">Carbohidratos</span>
+                <span class="macro-val" id="muscleCarbs">— g</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="muscleCarbBar" style="width:0%"></div></div>
+            </div>
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name">Grasas</span>
+                <span class="macro-val" id="muscleFat">— g</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="muscleFatBar" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <div class="card-tip">
+            <span>+250–300 kcal</span> sobre tu mantenimiento. Prioriza proteínas en cada comida y entrena con progresión de carga.
+          </div>
+        </div>
+
+        <!-- ── CUT CARD ── -->
+        <div class="result-card card-cut">
+          <div class="card-icon">🔥</div>
+          <div class="card-label">Definición</div>
+          <div class="card-title">Perder grasa corporal</div>
+          <div class="card-desc">Déficit moderado para preservar la masa muscular mientras se reduce el porcentaje de grasa.</div>
+
+          <div class="cal-display">
+            <span class="cal-number" id="cutKcal">—</span>
+            <span class="cal-unit">kcal / día</span>
+          </div>
+
+          <div class="macros">
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name">Proteínas</span>
+                <span class="macro-val" id="cutProt">— g</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="cutProtBar" style="width:0%"></div></div>
+            </div>
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name">Carbohidratos</span>
+                <span class="macro-val" id="cutCarbs">— g</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="cutCarbBar" style="width:0%"></div></div>
+            </div>
+            <div class="macro-row">
+              <div class="macro-head">
+                <span class="macro-name">Grasas</span>
+                <span class="macro-val" id="cutFat">— g</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="cutFatBar" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <div class="card-tip">
+            <span>−350–400 kcal</span> bajo tu mantenimiento. Alta proteína para proteger músculo + déficit sostenible a largo plazo.
+          </div>
+        </div>
+
+      </div><!-- /cards-grid -->
+
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="container">
+      <p>NutriCalc · Fórmula Mifflin-St Jeor · Solo orientativo, consulta a un profesional</p>
+    </div>
+  </footer>
+
+  <!-- ══ SCRIPT ══ -->
+  <script>
+    /* ─── Theme toggle ─── */
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+
+    // Auto dark mode
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      html.setAttribute('data-theme', 'dark');
+      themeToggle.textContent = '☀️';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeToggle.textContent = isDark ? '🌙' : '☀️';
+    });
+
+    /* ─── Sex toggle ─── */
+    let selectedSex = 'male';
+    document.querySelectorAll('.sex-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sex-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedSex = btn.dataset.sex;
+      });
+    });
+
+    /* ─── Smooth scroll CTA ─── */
+    document.querySelector('.cta-btn').addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    /* ─── Validation helpers ─── */
+    function setError(fieldId, hasError) {
+      const el = document.getElementById(fieldId);
+      if (hasError) el.classList.add('has-error');
+      else el.classList.remove('has-error');
+    }
+
+    function validateForm() {
+      const age    = parseFloat(document.getElementById('age').value);
+      const weight = parseFloat(document.getElementById('weight').value);
+      const height = parseFloat(document.getElementById('height').value);
+      const activity = document.getElementById('activity').value;
+      let valid = true;
+
+      setError('fieldAge',      isNaN(age)    || age < 10    || age > 100);
+      setError('fieldWeight',   isNaN(weight) || weight < 30 || weight > 300);
+      setError('fieldHeight',   isNaN(height) || height < 100|| height > 250);
+      setError('fieldActivity', !activity);
+
+      if (isNaN(age)    || age < 10    || age > 100)    valid = false;
+      if (isNaN(weight) || weight < 30 || weight > 300) valid = false;
+      if (isNaN(height) || height < 100|| height > 250) valid = false;
+      if (!activity) valid = false;
+
+      return valid;
+    }
+
+    /* ─── Mifflin-St Jeor BMR ─── */
+    function calcBMR(sex, weight, height, age) {
+      // Men:   10*kg + 6.25*cm − 5*age + 5
+      // Women: 10*kg + 6.25*cm − 5*age − 161
+      const base = 10 * weight + 6.25 * height - 5 * age;
+      return sex === 'male' ? base + 5 : base - 161;
+    }
+
+    /* ─── Macro split helpers ─── */
+    function muscleMarcos(kcal, weight) {
+      // 2.2 g prot/kg, 25% fat, rest carbs
+      const prot  = Math.round(weight * 2.2);
+      const fat   = Math.round((kcal * 0.25) / 9);
+      const carbs = Math.round((kcal - prot * 4 - fat * 9) / 4);
+      return { prot, fat, carbs: Math.max(carbs, 50) };
+    }
+
+    function cutMacros(kcal, weight) {
+      // 2.4 g prot/kg (high for preservation), 30% fat, rest carbs
+      const prot  = Math.round(weight * 2.4);
+      const fat   = Math.round((kcal * 0.28) / 9);
+      const carbs = Math.round((kcal - prot * 4 - fat * 9) / 4);
+      return { prot, fat, carbs: Math.max(carbs, 30) };
+    }
+
+    /* ─── Animate counter ─── */
+    function animateNumber(el, target, duration = 900) {
+      const start = performance.now();
+      const from  = parseInt(el.textContent) || 0;
+      function step(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3); // ease-out cubic
+        el.textContent = Math.round(from + (target - from) * ease);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ─── Animate bar ─── */
+    function animateBar(el, pct) {
+      setTimeout(() => { el.style.width = pct + '%'; }, 100);
+    }
+
+    /* ─── Main calc ─── */
+    document.getElementById('calcForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!validateForm()) return;
+
+      const age      = parseFloat(document.getElementById('age').value);
+      const weight   = parseFloat(document.getElementById('weight').value);
+      const height   = parseFloat(document.getElementById('height').value);
+      const activity = parseFloat(document.getElementById('activity').value);
+
+      const bmr  = calcBMR(selectedSex, weight, height, age);
+      const tdee = Math.round(bmr * activity);
+
+      const muscleKcal = tdee + 280;  // +280 kcal superávit
+      const cutKcal    = tdee - 380;  // -380 kcal déficit
+
+      const mm = muscleMarcos(muscleKcal, weight);
+      const cm = cutMacros(cutKcal, weight);
+
+      // Max for bar reference
+      const maxProt  = Math.max(mm.prot, cm.prot);
+      const maxCarbs = Math.max(mm.carbs, cm.carbs);
+      const maxFat   = Math.max(mm.fat, cm.fat);
+
+      // Update TDEE pill
+      animateNumber(document.getElementById('tdeeDisplay'), tdee);
+
+      // Muscle card
+      animateNumber(document.getElementById('muscleKcal'), muscleKcal);
+      document.getElementById('muscleProt').textContent  = mm.prot  + ' g';
+      document.getElementById('muscleCarbs').textContent = mm.carbs + ' g';
+      document.getElementById('muscleFat').textContent   = mm.fat   + ' g';
+      animateBar(document.getElementById('muscleProtBar'),  Math.min((mm.prot  / maxProt)  * 100, 100));
+      animateBar(document.getElementById('muscleCarbBar'),  Math.min((mm.carbs / maxCarbs) * 100, 100));
+      animateBar(document.getElementById('muscleFatBar'),   Math.min((mm.fat   / maxFat)   * 100, 100));
+
+      // Cut card
+      animateNumber(document.getElementById('cutKcal'), cutKcal);
+      document.getElementById('cutProt').textContent  = cm.prot  + ' g';
+      document.getElementById('cutCarbs').textContent = cm.carbs + ' g';
+      document.getElementById('cutFat').textContent   = cm.fat   + ' g';
+      animateBar(document.getElementById('cutProtBar'),  Math.min((cm.prot  / maxProt)  * 100, 100));
+      animateBar(document.getElementById('cutCarbBar'),  Math.min((cm.carbs / maxCarbs) * 100, 100));
+      animateBar(document.getElementById('cutFatBar'),   Math.min((cm.fat   / maxFat)   * 100, 100));
+
+      // Show results
+      const resultsEl = document.getElementById('results');
+      resultsEl.classList.add('visible');
+      setTimeout(() => {
+        resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    });
+
+    /* ─── Live validation (remove errors on input) ─── */
+    ['age','weight','height'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById('field' + id.charAt(0).toUpperCase() + id.slice(1)).classList.remove('has-error');
+      });
+    });
+    document.getElementById('activity').addEventListener('change', () => {
+      document.getElementById('fieldActivity').classList.remove('has-error');
+    });
+  </script>
+</body>
+</html>
